@@ -1,0 +1,93 @@
+<meta name='viewport' content='width=device-width, initial-scale=1'/><!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Azam AI (Direct Mode)</title>
+    <style>
+        body { font-family: sans-serif; background: #fff; display: flex; flex-direction: column; height: 100vh; margin: 0; }
+        header { padding: 15px; background: #000; color: #fff; text-align: center; }
+        #chat-box { flex: 1; overflow-y: auto; padding: 20px; display: flex; flex-direction: column; gap: 15px; }
+        .msg { padding: 10px 15px; border-radius: 15px; max-width: 80%; line-height: 1.5; }
+        .user { align-self: flex-end; background: #eee; color: #000; }
+        .ai { align-self: flex-start; background: #fff; border: 1px solid #ddd; }
+        .ai img { max-width: 100%; border-radius: 10px; margin-top: 10px; display: block; }
+        .input-area { padding: 10px; border-top: 1px solid #ddd; display: flex; gap: 10px; }
+        input { flex: 1; padding: 10px; border: 1px solid #ccc; border-radius: 20px; font-size: 16px; }
+        button { padding: 10px 20px; background: #000; color: #fff; border: none; border-radius: 20px; }
+    </style>
+</head>
+<body>
+
+    <header>
+        <h3>AZAM AI (Mobile Fix)</h3>
+    </header>
+
+    <div id="chat-box">
+        <div class="msg ai">
+            Bhai ab try karo! <br>
+            1. <b>Image:</b> "Lion" likho aur 'Generate Image' dabao.<br>
+            2. <b>Chat:</b> Kuch bhi likho aur 'Send' dabao.
+        </div>
+    </div>
+
+    <div class="input-area">
+        <input type="text" id="inp" placeholder="Likho yahan...">
+        <button onclick="sendChat()">Send</button>
+        <button onclick="makeImage()" style="background: #2ecc71;">Generate Image</button>
+    </div>
+
+    <script>
+        const chat = document.getElementById('chat-box');
+        const inp = document.getElementById('inp');
+
+        function addMsg(text, type) {
+            let div = document.createElement('div');
+            div.className = 'msg ' + type;
+            div.innerHTML = text;
+            chat.appendChild(div);
+            chat.scrollTop = chat.scrollHeight;
+        }
+
+        // 1. IMAGE KA JADOO (Bina Internet Permission ke chalega)
+        function makeImage() {
+            let txt = inp.value.trim();
+            if(!txt) return alert("Kuch likho toh sahi!");
+            
+            addMsg(txt, 'user');
+            addMsg('Image bana raha hoon...', 'ai');
+            
+            // Direct Image Tag Injection (No Fetch needed)
+            let imgURL = "https://image.pollinations.ai/prompt/" + encodeURIComponent(txt);
+            let imgTag = `<img src="${imgURL}" onload="this.scrollIntoView()">`;
+            
+            setTimeout(() => {
+                addMsg(imgTag, 'ai');
+            }, 1000);
+            inp.value = "";
+        }
+
+        // 2. CHAT KA JUGAAD
+        async function sendChat() {
+            let txt = inp.value.trim();
+            if(!txt) return;
+            
+            addMsg(txt, 'user');
+            inp.value = "";
+            addMsg("Soch raha hoon...", 'ai');
+
+            try {
+                // Pollinations Text API
+                let req = await fetch("https://text.pollinations.ai/" + encodeURIComponent(txt));
+                let res = await req.text();
+                
+                // Remove Loading
+                chat.lastChild.remove(); 
+                addMsg(res, 'ai');
+            } catch (e) {
+                chat.lastChild.innerHTML = "❌ <b>Phone ne Internet Block kar diya.</b><br>Solution: Is file ko <b>Tiiny.host</b> par upload karo.";
+            }
+        }
+    </script>
+</body>
+</html>
